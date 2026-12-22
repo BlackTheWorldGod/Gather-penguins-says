@@ -1,0 +1,837 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f7ff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="凑企鹅曰">
+<meta name="format-detection" content="telephone=no">
+<title>凑企鹅曰</title>
+<style>
+  :root {
+    --bg: #f4f7ff;
+    --bg-grad: #ffffff;
+    --panel: #ffffff;
+    --border: #d6deee;
+    --text: #1b2438;
+    --muted: #6b7894;
+    --label: #4a5a7a;
+    --accent: #3b6df6;
+    --accent2: #2a55d0;
+    --orange: #f07a24;
+    --orange2: #d45a0f;
+    --shadow: rgba(59,109,246,.16);
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b0f1a;
+    --bg-grad: #1e2a44;
+    --panel: #111827;
+    --border: #2c3a5c;
+    --text: #e8eefc;
+    --muted: #7f8db0;
+    --label: #9fb0d4;
+    --accent: #4f7cff;
+    --accent2: #3559d6;
+    --orange: #ff8a3d;
+    --orange2: #e05f1a;
+    --shadow: rgba(79,124,255,.18);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: radial-gradient(circle at 50% 0%, var(--bg-grad) 0%, var(--bg) 70%);
+    color: var(--text);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding:
+      calc(24px + env(safe-area-inset-top))
+      calc(14px + env(safe-area-inset-right))
+      calc(36px + env(safe-area-inset-bottom))
+      calc(14px + env(safe-area-inset-left));
+    transition: background .25s, color .25s;
+    overscroll-behavior-y: contain;
+  }
+
+  .topbar {
+    width: 100%;
+    max-width: 720px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  h1 {
+    font-size: 30px;
+    letter-spacing: 5px;
+    margin: 0;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #themeBtn {
+    padding: 8px 14px;
+    font-size: 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--muted);
+    cursor: pointer;
+    flex: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #themeBtn:hover { color: var(--text); border-color: var(--accent); }
+
+  .wrap {
+    width: 100%;
+    max-width: 720px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 22px;
+  }
+
+  .field-head label {
+    font-size: 13px;
+    color: var(--label);
+    margin: 0;
+    line-height: 1;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .top-actions {
+    display: flex;
+    gap: 1px;
+    align-items: center;
+  }
+
+  .textarea-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  textarea {
+    width: 100%;
+    height: 140px;
+    min-height: 140px;
+    resize: none;
+    overflow-y: auto;
+    padding: 14px 14px 42px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.7;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    -webkit-overflow-scrolling: touch;
+    transition: height .2s, border-color .15s, box-shadow .15s, background .25s;
+  }
+
+  textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--shadow);
+  }
+
+  textarea.expanded {
+    height: 300px;
+  }
+
+  #output {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    word-break: break-all;
+  }
+
+  .icon-btn {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: rgba(128,128,128,.8);
+    opacity: .8;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity .15s, color .15s, background .15s, transform .1s;
+  }
+
+  .icon-btn:hover {
+    opacity: 1;
+    background: transparent;
+    color: rgba(128,128,128,.98);
+  }
+
+  .icon-btn:active,
+  .icon-btn.is-clicked {
+    opacity: 1;
+    background: rgba(128,128,128,.14);
+    color: var(--accent);
+    transform: scale(.9);
+  }
+
+  .icon-btn svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+  }
+
+  .expand-btn {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    z-index: 2;
+  }
+
+  .expand-btn svg {
+    transition: transform .2s;
+  }
+
+  .expand-btn.expanded svg {
+    transform: rotate(180deg);
+  }
+
+  .buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 4px;
+  }
+
+  .buttons button {
+    flex: 1;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .1s, filter .15s, opacity .15s;
+    color: #fff;
+  }
+
+  .buttons button:active {
+    transform: scale(.98);
+    filter: brightness(.9);
+  }
+
+  .buttons button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+  }
+
+  #compileBtn { background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  #decompileBtn { background: linear-gradient(135deg, var(--orange), var(--orange2)); }
+
+  .status {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--muted);
+    min-height: 18px;
+    text-align: center;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .status.error { color: #ff6b6b; }
+
+  @media (min-width: 768px) {
+    body {
+      padding: 32px 16px 48px;
+    }
+    h1 {
+      font-size: 32px;
+      letter-spacing: 6px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    h1 {
+      font-size: 26px;
+      letter-spacing: 4px;
+    }
+    .buttons button {
+      padding: 13px;
+      font-size: 15px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>凑企鹅曰</h1>
+  <button id="themeBtn" type="button">明亮</button>
+</div>
+
+<div class="wrap">
+  <div class="field">
+    <div class="field-head">
+      <label for="input">输入</label>
+      <div class="top-actions">
+        <button class="icon-btn copy-btn" id="copyInputBtn" type="button" title="复制输入" aria-label="复制输入">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="8" y="8" width="11" height="11" rx="2"></rect>
+            <path d="M5 15V6a2 2 0 0 1 2-2h9"></path>
+          </svg>
+        </button>
+
+        <button class="icon-btn paste-btn" id="pasteInputBtn" type="button" title="粘贴到输入" aria-label="粘贴到输入">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 4h4.5l3 3v6.5"/>
+            <path d="M6 4a1.5 1.5 0 0 0-1.5 1.5v8.5A1.5 1.5 0 0 0 6 15.5h4"/>
+            <path d="M10.5 4v3h3"/>
+            <path d="M6.5 7.5h2"/>
+            <path d="M6.5 10.5h1.5"/>
+            <path d="M10 8.5h5.5l3.5 3.5v5.5A1.5 1.5 0 0 1 17.5 19H10a1.5 1.5 0 0 1-1.5-1.5v-7.5A1.5 1.5 0 0 1 10 8.5z" fill="var(--panel)"/>
+            <path d="M15.5 8.5V12H19"/>
+            <path d="M11.5 13.8h4.5"/>
+            <path d="M11.5 16.3h3.5"/>
+          </svg>
+        </button>
+
+        <button class="icon-btn select-btn" id="selectInputBtn" type="button" title="全选输入" aria-label="全选输入">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 4H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V9"/>
+            <path d="M6.5 11.5l3.5 3.5 9-9.5"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="textarea-wrap">
+      <textarea id="input" placeholder="输入你想说的，或者凑企鹅说的"></textarea>
+      <button class="icon-btn expand-btn" id="expandInputBtn" type="button" title="展开" aria-label="展开">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="field">
+    <div class="field-head">
+      <label for="output">输出</label>
+      <div class="top-actions">
+        <button class="icon-btn copy-btn" id="copyOutputBtn" type="button" title="复制输出" aria-label="复制输出">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="8" y="8" width="11" height="11" rx="2"></rect>
+            <path d="M5 15V6a2 2 0 0 1 2-2h9"></path>
+          </svg>
+        </button>
+
+        <button class="icon-btn paste-btn" id="pasteOutputBtn" type="button" title="粘贴到输出" aria-label="粘贴到输出">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 4h4.5l3 3v6.5"/>
+            <path d="M6 4a1.5 1.5 0 0 0-1.5 1.5v8.5A1.5 1.5 0 0 0 6 15.5h4"/>
+            <path d="M10.5 4v3h3"/>
+            <path d="M6.5 7.5h2"/>
+            <path d="M6.5 10.5h1.5"/>
+            <path d="M10 8.5h5.5l3.5 3.5v5.5A1.5 1.5 0 0 1 17.5 19H10a1.5 1.5 0 0 1-1.5-1.5v-7.5A1.5 1.5 0 0 1 10 8.5z" fill="var(--panel)"/>
+            <path d="M15.5 8.5V12H19"/>
+            <path d="M11.5 13.8h4.5"/>
+            <path d="M11.5 16.3h3.5"/>
+          </svg>
+        </button>
+
+        <button class="icon-btn select-btn" id="selectOutputBtn" type="button" title="全选输出" aria-label="全选输出">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 4H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V9"/>
+            <path d="M6.5 11.5l3.5 3.5 9-9.5"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="textarea-wrap">
+      <textarea id="output"></textarea>
+      <button class="icon-btn expand-btn" id="expandOutputBtn" type="button" title="展开" aria-label="展开">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button id="compileBtn" type="button">编译</button>
+    <button id="decompileBtn" type="button">反编译</button>
+  </div>
+
+  <div class="status" id="status"></div>
+</div>
+
+<script>
+const inputEl = document.getElementById('input');
+const outputEl = document.getElementById('output');
+const statusEl = document.getElementById('status');
+const compileBtn = document.getElementById('compileBtn');
+const decompileBtn = document.getElementById('decompileBtn');
+const copyInputBtn = document.getElementById('copyInputBtn');
+const copyOutputBtn = document.getElementById('copyOutputBtn');
+const pasteInputBtn = document.getElementById('pasteInputBtn');
+const pasteOutputBtn = document.getElementById('pasteOutputBtn');
+const selectInputBtn = document.getElementById('selectInputBtn');
+const selectOutputBtn = document.getElementById('selectOutputBtn');
+const expandInputBtn = document.getElementById('expandInputBtn');
+const expandOutputBtn = document.getElementById('expandOutputBtn');
+const themeBtn = document.getElementById('themeBtn');
+
+/* ---------- PWA 图标与 manifest 自动生成 ---------- */
+function createAppIcon(size) {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+
+  const grad = ctx.createLinearGradient(0, 0, size, size);
+  grad.addColorStop(0, '#4f7cff');
+  grad.addColorStop(1, '#2a55d0');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  // 装饰圆
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.beginPath();
+  ctx.arc(size * 0.82, size * 0.18, size * 0.28, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `700 ${Math.round(size * 0.44)}px "PingFang SC", "Microsoft YaHei", sans-serif`;
+  ctx.fillText('咕', size * 0.46, size * 0.46);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.92)';
+  ctx.font = `700 ${Math.round(size * 0.24)}px "PingFang SC", "Microsoft YaHei", sans-serif`;
+  ctx.fillText('嘎', size * 0.70, size * 0.74);
+
+  return canvas.toDataURL('image/png');
+}
+
+try {
+  const icon192 = createAppIcon(192);
+  const icon512 = createAppIcon(512);
+
+  const favicon = document.createElement('link');
+  favicon.rel = 'icon';
+  favicon.type = 'image/png';
+  favicon.href = icon192;
+  document.head.appendChild(favicon);
+
+  const appleIcon = document.createElement('link');
+  appleIcon.rel = 'apple-touch-icon';
+  appleIcon.sizes = '192x192';
+  appleIcon.href = icon192;
+  document.head.appendChild(appleIcon);
+
+  const manifest = {
+    name: '凑企鹅曰',
+    short_name: '凑企鹅曰',
+    description: '咕嘎编译与反编译工具',
+    start_url: './',
+    scope: './',
+    display: 'standalone',
+    orientation: 'any',
+    background_color: '#f4f7ff',
+    theme_color: '#f4f7ff',
+    icons: [
+      { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+    ]
+  };
+
+  const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+  const manifestLink = document.createElement('link');
+  manifestLink.rel = 'manifest';
+  manifestLink.href = URL.createObjectURL(blob);
+  document.head.appendChild(manifestLink);
+} catch (e) {}
+
+/* ---------- 图标按钮点击变色反馈 ---------- */
+document.querySelectorAll('.icon-btn').forEach(btn => {
+  let timer = null;
+  const flash = () => {
+    btn.classList.add('is-clicked');
+    clearTimeout(timer);
+    timer = setTimeout(() => btn.classList.remove('is-clicked'), 180);
+  };
+  btn.addEventListener('pointerdown', () => {
+    btn.classList.add('is-clicked');
+  });
+  btn.addEventListener('pointerup', flash);
+  btn.addEventListener('pointercancel', () => btn.classList.remove('is-clicked'));
+  btn.addEventListener('pointerleave', () => btn.classList.remove('is-clicked'));
+  btn.addEventListener('click', flash);
+});
+
+/* ---------- 展开/收起 ---------- */
+function toggleExpand(textarea, btn) {
+  const expanded = textarea.classList.toggle('expanded');
+  btn.classList.toggle('expanded', expanded);
+  const label = expanded ? '收起' : '展开';
+  btn.title = label;
+  btn.setAttribute('aria-label', label);
+}
+
+expandInputBtn.addEventListener('click', () => {
+  toggleExpand(inputEl, expandInputBtn);
+});
+
+expandOutputBtn.addEventListener('click', () => {
+  toggleExpand(outputEl, expandOutputBtn);
+});
+
+/* ---------- 占位提示文案 ---------- */
+const DEFAULT_INPUT_PLACEHOLDER = '输入你想说的，或者凑企鹅说的';
+const PASTE_ERROR_TEXT = '粘贴失败';
+
+/* ---------- 混淆/加密参数 ---------- */
+const KEY = 'couqieyu-2026';
+const SENTINEL = 'ff';
+const HEX_CHARS = '0123456789abcdef';
+const CAESAR_SHIFT = 5;
+
+function xorBytes(bytes, key) {
+  const out = new Uint8Array(bytes.length);
+  for (let i = 0; i < bytes.length; i++) out[i] = bytes[i] ^ key[i % key.length];
+  return out;
+}
+
+/* ---------- 清除粘贴错误占位 ---------- */
+function clearPasteError() {
+  if (inputEl.placeholder === PASTE_ERROR_TEXT) {
+    inputEl.placeholder = DEFAULT_INPUT_PLACEHOLDER;
+  }
+  if (outputEl.placeholder === PASTE_ERROR_TEXT) {
+    outputEl.placeholder = '';
+  }
+}
+
+/* ---------- 显示粘贴错误占位 ---------- */
+function showPasteError() {
+  clearPasteError();
+
+  const inputHasText = inputEl.value.trim() !== '';
+  const outputHasText = outputEl.value.trim() !== '';
+
+  if (!inputHasText) {
+    inputEl.placeholder = PASTE_ERROR_TEXT;
+    return;
+  }
+
+  if (!outputHasText) {
+    outputEl.placeholder = PASTE_ERROR_TEXT;
+    return;
+  }
+
+  outputEl.value = '';
+  outputEl.placeholder = PASTE_ERROR_TEXT;
+}
+
+inputEl.addEventListener('input', () => {
+  clearPasteError();
+});
+
+outputEl.addEventListener('input', () => {
+  clearPasteError();
+});
+
+/* ---------- 主题 ---------- */
+const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  themeBtn.textContent = theme === 'dark' ? '黑暗' : '明亮';
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute('content', theme === 'dark' ? '#0b0f1a' : '#f4f7ff');
+  }
+  try {
+    localStorage.setItem('couqieyu-theme', theme);
+  } catch (e) {}
+}
+
+let savedTheme = null;
+try {
+  savedTheme = localStorage.getItem('couqieyu-theme');
+} catch (e) {}
+
+applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+
+themeBtn.addEventListener('click', () => {
+  const current = document.documentElement.getAttribute('data-theme');
+  applyTheme(current === 'dark' ? 'light' : 'dark');
+});
+
+/* ---------- 状态提示 ---------- */
+function setStatus(msg, isError = false) {
+  statusEl.textContent = msg;
+  statusEl.className = 'status' + (isError ? ' error' : '');
+}
+
+/* ---------- 编译 ---------- */
+function compile(text) {
+  const key = new TextEncoder().encode(KEY);
+  const plain = new TextEncoder().encode(text);
+  const enc = xorBytes(plain, key);
+
+  const lenHex = enc.length.toString(16).padStart(4, '0');
+  let hex = SENTINEL + lenHex;
+  for (const b of enc) hex += b.toString(16).padStart(2, '0');
+
+  let shifted = '';
+  for (const ch of hex) {
+    const i = HEX_CHARS.indexOf(ch);
+    shifted += HEX_CHARS[(i + CAESAR_SHIFT) % 16];
+  }
+
+  const withPrefix = '1' + shifted;
+  const dec = BigInt('0x' + withPrefix).toString(10);
+  const bin = BigInt(dec).toString(2);
+
+  return bin.replace(/0/g, '咕').replace(/1/g, '嘎');
+}
+
+/* ---------- 反编译 ---------- */
+async function decompile(str) {
+  const cleaned = str.replace(/\s/g, '');
+  if (cleaned.length === 0) throw new Error('输入为空');
+  if (/[^咕嘎]/.test(cleaned)) throw new Error('只能包含「咕」和「嘎」');
+
+  const bin = cleaned.replace(/咕/g, '0').replace(/嘎/g, '1');
+  const dec = BigInt('0b' + bin).toString(10);
+  let hex = BigInt(dec).toString(16);
+
+  if (hex[0] !== '1') throw new Error('数据损坏（前缀缺失）');
+  hex = hex.slice(1);
+
+  let orig = '';
+  for (const ch of hex) {
+    const i = HEX_CHARS.indexOf(ch);
+    if (i < 0) throw new Error('十六进制字符异常');
+    orig += HEX_CHARS[(i - CAESAR_SHIFT + 16) % 16];
+  }
+
+  if (orig.slice(0, 2) !== SENTINEL) throw new Error('不是本网站编译的数据');
+
+  const len = parseInt(orig.slice(2, 6), 16);
+  if (isNaN(len)) throw new Error('长度头损坏');
+
+  const dataHex = orig.slice(6);
+  if (dataHex.length !== len * 2) throw new Error('数据长度不匹配');
+
+  const enc = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+    enc[i] = parseInt(dataHex.slice(i * 2, i * 2 + 2), 16);
+  }
+
+  const key = new TextEncoder().encode(KEY);
+  const plain = xorBytes(enc, key);
+
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(plain);
+  } catch (e) {
+    throw new Error('密钥不匹配或数据损坏');
+  }
+}
+
+/* ---------- 复制（不弹键盘） ---------- */
+async function copyText(text, okMsg) {
+  if (!text) {
+    setStatus('没有可复制的内容', true);
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    setStatus(okMsg);
+  } catch (e) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.readOnly = true;
+      ta.setAttribute('inputmode', 'none');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus({ preventScroll: true });
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      setStatus(okMsg);
+    } catch (e2) {
+      setStatus('复制失败，请手动选中复制', true);
+    }
+  }
+}
+
+/* ---------- 光标位置辅助 ---------- */
+['input', 'output'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('focus', () => { el.dataset.hasFocus = '1'; });
+});
+
+function getInsertRange(el) {
+  let start = el.selectionStart;
+  let end = el.selectionEnd;
+
+  if (start == null || end == null) {
+    start = end = el.value.length;
+  } else if (!el.dataset.hasFocus && start === 0 && end === 0 && el.value) {
+    start = end = el.value.length;
+  }
+  return { start, end };
+}
+
+function insertAtCursor(el, text) {
+  const { start, end } = getInsertRange(el);
+  el.value = el.value.slice(0, start) + text + el.value.slice(end);
+  try {
+    el.setSelectionRange(start + text.length, start + text.length);
+  } catch (e) {}
+}
+
+/* ---------- 粘贴（不弹键盘） ---------- */
+async function pasteTo(el, okMsg) {
+  if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!text) {
+        showPasteError();
+        setStatus('');
+        return;
+      }
+      insertAtCursor(el, text);
+      clearPasteError();
+      setStatus(okMsg);
+      return;
+    } catch (e) {
+      // 无权限 / WebView 限制 / 非 HTTPS
+    }
+  }
+
+  showPasteError();
+  setStatus('');
+}
+
+/* ---------- 全选（不弹键盘） ---------- */
+function selectAll(el, okMsg) {
+  if (!el.value) {
+    setStatus('没有可选择的内容', true);
+    return;
+  }
+
+  const wasReadOnly = el.readOnly;
+  const prevInputMode = el.getAttribute('inputmode');
+
+  el.readOnly = true;
+  el.setAttribute('inputmode', 'none');
+
+  try {
+    el.focus({ preventScroll: true });
+    el.select();
+  } finally {
+    setTimeout(() => {
+      el.readOnly = wasReadOnly;
+      if (prevInputMode == null) el.removeAttribute('inputmode');
+      else el.setAttribute('inputmode', prevInputMode);
+    }, 80);
+  }
+
+  setStatus(okMsg);
+}
+
+copyInputBtn.addEventListener('click', () => {
+  copyText(inputEl.value, '已复制输入框内容');
+});
+
+copyOutputBtn.addEventListener('click', () => {
+  copyText(outputEl.value, '已复制输出框内容');
+});
+
+pasteInputBtn.addEventListener('click', () => {
+  pasteTo(inputEl, '已粘贴到输入框');
+});
+
+pasteOutputBtn.addEventListener('click', () => {
+  pasteTo(outputEl, '已粘贴到输出框');
+});
+
+selectInputBtn.addEventListener('click', () => {
+  selectAll(inputEl, '已全选输入框内容');
+});
+
+selectOutputBtn.addEventListener('click', () => {
+  selectAll(outputEl, '已全选输出框内容');
+});
+
+/* ---------- 编译 / 反编译 ---------- */
+compileBtn.addEventListener('click', () => {
+  const text = inputEl.value;
+  if (!text) { setStatus('请先输入内容', true); return; }
+  clearPasteError();
+  outputEl.value = compile(text);
+  setStatus('编译完成');
+});
+
+decompileBtn.addEventListener('click', async () => {
+  decompileBtn.disabled = true;
+  setStatus('反编译中…');
+  try {
+    const source = inputEl.value || outputEl.value;
+    if (!source) { setStatus('请先在输入框输入咕/嘎序列', true); return; }
+
+    const text = await decompile(source);
+    clearPasteError();
+    outputEl.value = text;
+    setStatus('反编译完成');
+  } catch (err) {
+    setStatus('反编译失败：' + err.message, true);
+  } finally {
+    decompileBtn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
