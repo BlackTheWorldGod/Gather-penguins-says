@@ -1,0 +1,14 @@
+{
+  "name": "凑企鹅曰",
+  "short_name": "凑企鹅曰",
+  "description": "咕嘎编译与反编译工具",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7ff",
+  "theme_color": "#f4f7ff",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
