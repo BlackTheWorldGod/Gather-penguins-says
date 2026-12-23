@@ -1,0 +1,69 @@
+name: Build Android WebView APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Capacitor
+        run: |
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+
+      - name: Init Capacitor Project
+        run: |
+          mkdir -p www
+          echo '<!doctype html><html><body>Loading...</body></html>' > www/index.html
+          cat > capacitor.config.json << 'EOF'
+          {
+            "appId": "io.github.blacktheworldgod.app",
+            "appName": "凑企鹅曰",
+            "webDir": "www",
+            "server": {
+              "url": "https://blacktheworldgod.github.io/Gather-penguins-says/"
+            }
+          }
+          EOF
+          npx cap add android
+          npx cap sync android
+
+      - name: Set App Icon
+        run: |
+          curl -L -o icon.png "https://blacktheworldgod.github.io/Gather-penguins-says/icon-512.png"
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            dir="${pair%%:*}"
+            size="${pair##*:}"
+            convert icon.png -resize "${size}x${size}" "android/app/src/main/res/mipmap-${dir}/ic_launcher.png"
+            convert icon.png -resize "${size}x${size}" "android/app/src/main/res/mipmap-${dir}/ic_launcher_round.png"
+          done
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml
+
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Create GitHub Release with APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: 凑企鹅曰 v1.0.${{ github.run_number }}
+          files: android/app/build/outputs/apk/debug/app-debug.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
