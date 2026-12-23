@@ -185,7 +185,7 @@
     align-items: center;
     justify-content: center;
     border: none;
-    border-radius: 5px;
+    border-radius: 6px;
     background: transparent;
     color: rgba(128,128,128,.8);
     opacity: .8;
@@ -277,16 +277,57 @@
     -webkit-user-select: none;
   }
   .status.error { color: #ff6b6b; }
-  .status a { color: var(--accent); text-decoration: underline; cursor: pointer; }
-
-  @media (min-width: 768px) {
-    body { padding: 32px 16px 48px; }
-    h1 { font-size: 32px; letter-spacing: 6px; }
-  }
 
   @media (max-width: 420px) {
     h1 { font-size: 26px; letter-spacing: 4px; }
     .buttons button { padding: 13px; font-size: 15px; }
+  }
+
+  @media (min-width: 820px) {
+    body {
+      padding: 32px 24px 48px;
+    }
+
+    .topbar {
+      max-width: 1040px;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      font-size: 32px;
+      letter-spacing: 6px;
+    }
+
+    .wrap {
+      max-width: 1040px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 18px;
+      row-gap: 14px;
+      align-items: start;
+    }
+
+    .field-input {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .field-output {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .buttons {
+      grid-column: 1;
+      grid-row: 2;
+      margin-top: 0;
+    }
+
+    .status {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      margin-top: 4px;
+    }
   }
 </style>
 </head>
@@ -298,7 +339,7 @@
 </div>
 
 <div class="wrap">
-  <div class="field">
+  <div class="field field-input">
     <div class="field-head">
       <label for="input">输入</label>
       <div class="top-actions">
@@ -341,7 +382,7 @@
     </div>
   </div>
 
-  <div class="field">
+  <div class="field field-output">
     <div class="field-head">
       <label for="output">输出</label>
       <div class="top-actions">
@@ -408,164 +449,7 @@ const expandInputBtn = document.getElementById('expandInputBtn');
 const expandOutputBtn = document.getElementById('expandOutputBtn');
 const themeBtn = document.getElementById('themeBtn');
 
-/* ---------- 绘制应用图标 Canvas ---------- */
-function drawAppIconCanvas(size) {
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  const scale = size / 512;
-  ctx.scale(scale, scale);
-
-  const r = 116;
-
-  ctx.beginPath();
-  ctx.moveTo(r, 0);
-  ctx.arcTo(512, 0, 512, 512, r);
-  ctx.arcTo(512, 512, 0, 512, r);
-  ctx.arcTo(0, 512, 0, 0, r);
-  ctx.arcTo(0, 0, 512, 0, r);
-  ctx.closePath();
-
-  ctx.save();
-  ctx.clip();
-
-  const grad = ctx.createLinearGradient(0, 0, 512, 512);
-  grad.addColorStop(0, '#4f7cff');
-  grad.addColorStop(1, '#2a55d0');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 512, 512);
-
-  ctx.fillStyle = 'rgba(255,255,255,0.12)';
-  ctx.beginPath();
-  ctx.arc(420, 92, 150, 0, Math.PI * 2);
-  ctx.fill();
-
-  // 左上白色气泡：咕
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.moveTo(108, 78);
-  ctx.lineTo(284, 78);
-  ctx.arcTo(328, 78, 328, 122, 44);
-  ctx.lineTo(328, 174);
-  ctx.arcTo(328, 218, 284, 218, 44);
-  ctx.lineTo(154, 218);
-  ctx.quadraticCurveTo(118, 222, 94, 254);
-  ctx.quadraticCurveTo(102, 234, 108, 218);
-  ctx.lineTo(108, 218);
-  ctx.arcTo(64, 218, 64, 174, 44);
-  ctx.lineTo(64, 122);
-  ctx.arcTo(64, 78, 108, 78, 44);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = '#2a55d0';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = '700 78px "PingFang SC", "Microsoft YaHei", sans-serif';
-  ctx.fillText('咕', 196, 150);
-
-  // 右下橙色气泡：嘎
-  const og = ctx.createLinearGradient(184, 294, 448, 434);
-  og.addColorStop(0, '#ff9b52');
-  og.addColorStop(1, '#e05f1a');
-  ctx.fillStyle = og;
-  ctx.beginPath();
-  ctx.moveTo(228, 294);
-  ctx.lineTo(404, 294);
-  ctx.arcTo(448, 294, 448, 338, 44);
-  ctx.lineTo(448, 390);
-  ctx.arcTo(448, 434, 404, 434, 44);
-  ctx.lineTo(404, 434);
-  ctx.quadraticCurveTo(410, 450, 418, 470);
-  ctx.quadraticCurveTo(396, 448, 358, 434);
-  ctx.lineTo(228, 434);
-  ctx.arcTo(184, 434, 184, 390, 44);
-  ctx.lineTo(184, 338);
-  ctx.arcTo(184, 294, 228, 294, 44);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '700 78px "PingFang SC", "Microsoft YaHei", sans-serif';
-  ctx.fillText('嘎', 316, 366);
-
-  ctx.restore();
-  return canvas;
-}
-
-/* ---------- 一键下载 PWA 静态打包文件 ---------- */
-function downloadBlob(filename, blob) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
-}
-
-function downloadPwaPackage() {
-  const manifest = {
-    name: '凑企鹅曰',
-    short_name: '凑企鹅曰',
-    description: '咕嘎编译与反编译工具',
-    start_url: './',
-    scope: './',
-    display: 'standalone',
-    background_color: '#f4f7ff',
-    theme_color: '#f4f7ff',
-    icons: [
-      { src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-      { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }
-    ]
-  };
-  downloadBlob('manifest.json', new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' }));
-
-  const swCode = `const CACHE = 'couqieyu-v4';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).catch(() => {}));
-  self.skipWaiting();
-});
-self.addEventListener('activate', e => {
-  e.waitUntil(clients.claim());
-});
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(
-    fetch(e.request).catch(() => caches.match(e.request))
-  );
-});`;
-  downloadBlob('sw.js', new Blob([swCode], { type: 'application/javascript' }));
-
-  const c192 = drawAppIconCanvas(192);
-  c192.toBlob(blob => { if (blob) downloadBlob('icon-192.png', blob); }, 'image/png');
-
-  const c512 = drawAppIconCanvas(512);
-  c512.toBlob(blob => { if (blob) downloadBlob('icon-512.png', blob); }, 'image/png');
-
-  setStatus('已触发下载 4 个文件，请全部上传到仓库根目录');
-}
-
-async function checkPwaFiles() {
-  try {
-    const res = await fetch('./manifest.json', { cache: 'no-store' });
-    if (res.ok) return;
-  } catch (e) {}
-
-  statusEl.innerHTML = '缺少打包文件：<a id="downloadPwaLink" href="javascript:void(0)">点击一键下载 manifest.json / 图标 / sw.js</a>';
-  const link = document.getElementById('downloadPwaLink');
-  if (link) {
-    link.addEventListener('click', (e) => {
-      e.preventDefault();
-      downloadPwaPackage();
-    });
-  }
-}
-
-/* 注册 Service Worker（若已上传 sw.js） */
+/* 注册 Service Worker（若存在 sw.js） */
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -633,14 +517,25 @@ function showPasteError() {
 inputEl.addEventListener('input', clearPasteError);
 outputEl.addEventListener('input', clearPasteError);
 
-/* ---------- 主题 ---------- */
+/* ---------- 主题 + 原生状态栏同步 ---------- */
 const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+
+function syncNativeTheme() {
+  const theme = document.documentElement.getAttribute('data-theme') || 'light';
+  if (window.AndroidClipboard && typeof window.AndroidClipboard.setTheme === 'function') {
+    try { window.AndroidClipboard.setTheme(theme); } catch (e) {}
+  }
+}
+window.syncNativeTheme = syncNativeTheme;
 
 function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   themeBtn.textContent = theme === 'dark' ? '黑暗' : '明亮';
-  if (themeColorMeta) themeColorMeta.setAttribute('content', theme === 'dark' ? '#0b0f1a' : '#f4f7ff');
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute('content', theme === 'dark' ? '#0b0f1a' : '#f4f7ff');
+  }
   try { localStorage.setItem('couqieyu-theme', theme); } catch (e) {}
+  syncNativeTheme();
 }
 
 let savedTheme = null;
@@ -833,11 +728,6 @@ decompileBtn.addEventListener('click', async () => {
   } finally {
     decompileBtn.disabled = false;
   }
-});
-
-/* 页面加载后检查静态打包文件 */
-window.addEventListener('load', () => {
-  checkPwaFiles();
 });
 </script>
 </body>
