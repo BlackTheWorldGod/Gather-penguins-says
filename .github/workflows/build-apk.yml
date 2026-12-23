@@ -76,8 +76,8 @@ jobs:
                   applicationId "io.github.blacktheworldgod.app"
                   minSdk 21
                   targetSdk 34
-                  versionCode 1
-                  versionName "1.0"
+                  versionCode 2
+                  versionName "1.1"
               }
 
               compileOptions {
@@ -120,6 +120,7 @@ jobs:
           import android.content.ClipboardManager;
           import android.content.Context;
           import android.graphics.Color;
+          import android.os.Build;
           import android.os.Bundle;
           import android.view.View;
           import android.view.Window;
@@ -155,6 +156,35 @@ jobs:
                       }
                       return false;
                   }
+
+                  @JavascriptInterface
+                  public void setTheme(final String theme) {
+                      runOnUiThread(new Runnable() {
+                          @Override
+                          public void run() {
+                              boolean dark = "dark".equals(theme);
+                              Window w = getWindow();
+                              int color = Color.parseColor(dark ? "#0B0F1A" : "#F4F7FF");
+                              w.setStatusBarColor(color);
+                              w.setNavigationBarColor(color);
+
+                              View decor = w.getDecorView();
+                              int flags = decor.getSystemUiVisibility();
+                              if (dark) {
+                                  flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                                  if (Build.VERSION.SDK_INT >= 26) {
+                                      flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                                  }
+                              } else {
+                                  flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                                  if (Build.VERSION.SDK_INT >= 26) {
+                                      flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                                  }
+                              }
+                              decor.setSystemUiVisibility(flags);
+                          }
+                      });
+                  }
               }
 
               @SuppressLint("SetJavaScriptEnabled")
@@ -164,6 +194,7 @@ jobs:
 
                   Window window = getWindow();
                   window.setStatusBarColor(Color.parseColor("#F4F7FF"));
+                  window.setNavigationBarColor(Color.parseColor("#F4F7FF"));
                   window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
 
                   webView = new WebView(this);
@@ -190,7 +221,8 @@ jobs:
                               "    readText: function() { return Promise.resolve(bridge.getText()); }" +
                               "  };" +
                               "  try { Object.defineProperty(navigator, 'clipboard', { value: fakeClipboard, configurable: true }); } catch(e) {}" +
-                              "}",
+                              "}" +
+                              "if (window.syncNativeTheme) { window.syncNativeTheme(); }",
                               null
                           );
                       }
@@ -244,8 +276,8 @@ jobs:
       - name: Release APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: 凑企鹅曰 v1.0.${{ github.run_number }}
+          tag_name: v1.1.${{ github.run_number }}
+          name: 凑企鹅曰 v1.1.${{ github.run_number }}
           files: app/build/outputs/apk/debug/app-debug.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
